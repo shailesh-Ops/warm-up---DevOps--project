@@ -20,6 +20,7 @@ jobs:
       run:
         shell: bash
         working-directory: ./orbit-chat/apps/web
+        
     steps:
       - name: code check
         uses: actions/checkout@v6
@@ -27,15 +28,16 @@ jobs:
       - name: SET UP NODE 
         uses: actions/setup-node@v4
         with:
-            node-version: '22'
-            cache: npm
+          node-version: '22'
+          cache: npm 
+          cache-dependency-path: ./orbit-chat/apps/web/package-lock.json
+          
 
       - name: INSTALL DEPENDENCIE'S
-        working-directory: ./orbit-chat/apps/web
         run: npm ci
-
+      - name: TEST'S
+        run: npm test --if-present
       - name: npm build project
-        working-directory: ./orbit-chat/apps/web
         run: npm run build 
         
   # docker:
