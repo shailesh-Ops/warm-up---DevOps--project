@@ -18,17 +18,18 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./orbit-chat
+        working-directory: ./orbit-chat/apps/web
+
     steps:
       - name: code check
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
       - name: SET UP NODE.JS 20.19.0
         uses: actions/setup-node@v4
         with:
             node-version: '22'
-            cache: npm
-
+            cache: 'npm'
+            cache-dependency-path: ./orbit-chat/package-lock.json
       - name: INSTALL DEPENDENCIE'S
         run: npm ci
 
