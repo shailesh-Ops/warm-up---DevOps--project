@@ -18,7 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./orbit-chat/apps/
+        shell: bash
+        working-directory: ./orbit-chat/apps/web
     steps:
       - name: code check
         uses: actions/checkout@v6
