@@ -19,7 +19,7 @@ jobs:
     defaults:
       run:
         shell: bash
-        working-directory: ./orbit-chat/apps/web
+        working-directory: ./orbit-chat/
         
     steps:
       - name: code check
@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: '22'
           cache: npm 
-          cache-dependency-path: ./orbit-chat/apps/web/package-lock.json
+          cache-dependency-path: ./orbit-chat/
           
 
       - name: INSTALL DEPENDENCIE'S
