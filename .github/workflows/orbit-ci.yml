@@ -12,9 +12,9 @@ on:
   pull_request:
     branches:
       - main
-
+    
 jobs:
-  build:
+  code:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -23,7 +23,7 @@ jobs:
       - name: code check
         uses: actions/checkout@v6
 
-      - name: SET UP NODE.JS 20.19.0
+      - name: SET UP NODE 
         uses: actions/setup-node@v4
         with:
             node-version: '22'
