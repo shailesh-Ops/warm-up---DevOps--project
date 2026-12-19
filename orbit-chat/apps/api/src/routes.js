@@ -237,7 +237,7 @@ router.delete('/conversations/:id/members/me', requireAuth, wrap(async (req, res
   const id = uuidParam(req.params.id);
   const uid = req.session.userId;
   const client = await pool.connect();
-  let others = [];
+  let others;
   try {
     await client.query('BEGIN');
     const { rows: conv } = await client.query('SELECT kind FROM conversations WHERE id=$1 FOR UPDATE', [id]);

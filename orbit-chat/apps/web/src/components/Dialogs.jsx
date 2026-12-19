@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, MessageCircle, Search, Users, UserRound, AlertTriangle } from 'lucide-react';
+import { Check, MessageCircle, Search, Users, AlertTriangle } from 'lucide-react';
 import { api } from '../lib/api';
 import { Avatar, Modal } from './Shared';
 
