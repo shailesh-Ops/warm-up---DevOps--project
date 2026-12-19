@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, CheckCheck, ChevronDown, Ellipsis, Info, MessageCircle, Search, SendHorizontal, Smile, Users, X } from 'lucide-react';
+import { ArrowLeft, CheckCheck, Ellipsis, Info, MessageCircle, Search, SendHorizontal, Smile, X } from 'lucide-react';
 import { api } from '../lib/api';
 import { chatColor, chatName, dayLabel, lastActive, messageTime, partner } from '../lib/format';
 import { Avatar } from './Shared';
@@ -110,12 +110,12 @@ export function ChatHeader({ conversation, userId, onBack, onToggleInfo, showInf
   </div>;
 }
 
-export function Composer({ conversationId, onSend, onTyping, onError }) {
+export function Composer({ onSend, onTyping, onError }) {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
   const typingTimeout = useRef(null);
-  useEffect(() => { setDraft(''); setEmojiOpen(false); return () => { clearTimeout(typingTimeout.current); }; }, [conversationId]);
+  useEffect(() => () => { if (typingTimeout.current) clearTimeout(typingTimeout.current); }, []);
   function setTyping(v) {
     setDraft(v);
     if (v.trim()) onTyping(true);

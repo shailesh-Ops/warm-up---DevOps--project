@@ -4,14 +4,15 @@
 
 ## Local setup
 
-- [ ] Run `npm install` from repo root using Node 22.
-- [ ] Copy and configure both `.env.example` files. Generate a new strong `SESSION_SECRET`.
-- [ ] Create `orbit_chat` in PostgreSQL and run `npm run db:migrate`.
-- [ ] Start PostgreSQL and Redis. Verify `npm run dev` starts both apps.
+- [ ] Run `npm ci` from the repo root using Node 22.
+- [ ] Copy `apps/api/.env.example` to `apps/api/.env`; generate a unique `SESSION_SECRET`.
+- [ ] Generate local Redis TLS certificates with `bash apps/api/scripts/gen-certs.sh`.
+- [ ] Start the complete local stack with `docker compose up --build -d`; the API applies migrations automatically.
+- [ ] Alternatively, start only `postgres` and `redis` with Compose, set host-run database/Redis URLs, then run `npm run dev`.
 - [ ] Check API `http://localhost:4000/api/health` returns `{ "ok": true }`.
-- [ ] With the API running, `npm run test:integration -w apps/api` passes (register/login, CORS, chat, real-time).
+- [ ] With the API running, `npm run test:integration` passes (register/login, CORS, chat, real-time).
 - [ ] Open the web app from every address listed in `WEB_ORIGIN`; the browser console shows no CORS errors.
-- [ ] Run `npm run check` (API tests + Vite production build).
+- [ ] Run `npm run check` (JavaScript syntax checks + API unit tests + Vite production build).
 
 ## Accounts
 
@@ -54,6 +55,20 @@
 - [ ] Decide whether to stay one API process or implement shared socket presence + adapter and rate limits before scaling.
 - [ ] DevOps engineer separately provisions runtime/services, TLS, backups, monitoring and deployment path.
 
-## Known verification status of this delivered source
+## Verification status
 
-API unit tests (`npm test -w apps/api`), the frontend production build, and the live API integration test (`npm run test:integration -w apps/api`: register/login/logout on both path styles, CORS allow/deny, direct chat, unread counts, real-time Socket.IO delivery, automatic schema creation on an empty database) were run against PostgreSQL 16 and Redis. Browser-level UI testing, cross-browser QA and the manual checklist above are still to be done by you before any release.
+Do not treat this checklist as passed until it has been run against the current checkout. Lint, unit tests and a production frontend build can be run with `npm run check`. Integration tests require the API, PostgreSQL and Redis to be running and use `npm run test:integration`. Browser-level UI testing, cross-browser QA and the manual checklist above remain manual acceptance work.
+
+
+## Automated CI quality gates
+
+- [ ] `npm ci` installs the monorepo from the committed lockfile.
+- [ ] `npm run lint` passes.
+- [ ] `npm test` passes API unit tests.
+- [ ] `npm run build` creates the frontend production bundle.
+- [ ] `npm audit --audit-level=high` passes or findings are formally triaged.
+- [ ] Live API integration tests pass against disposable PostgreSQL and Redis services.
+- [ ] API and web Docker images build successfully.
+- [ ] GitHub branch protection requires both CI jobs before merge.
+
+See `docs/DEVOPS-CI-CD.md` for the exact workflow, scope of each check and deployment responsibilities.

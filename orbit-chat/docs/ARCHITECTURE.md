@@ -72,7 +72,7 @@ Application runtime dependencies: Node, PostgreSQL, Redis, a host/origin that su
 
 The v1 app is designed for **one API process**: active socket presence and auth rate-limit counters live in memory. For horizontal replicas, the app team must implement shared presence and a Socket.IO Redis adapter (plus a central rate-limit store). If the DevOps owner chooses multiple API instances before that app change, online indicators and socket fan-out will be inconsistent. That app change must happen first; do not paper over it with infra alone.
 
-No deployment pipeline, YAML files, container files, cloud resources, alerts, backups, network definitions, service managers or storage buckets are included.
+A Docker Compose stack and Dockerfiles are included for local development and testing. A production deployment pipeline, cloud resources, alerting, backups, production network policy, service management and object storage are not included.
 
 ## 7. API acceptance criteria for user/DevOps handoff
 

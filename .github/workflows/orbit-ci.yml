@@ -48,12 +48,12 @@ jobs:
         service:
           - name: orbit-backend
             context: ./orbit-chat/apps/
-            file: ../orbit-chat/apps/api/Dockerfile
+            file: ./orbit-chat/apps/api/Dockerfile
             tag: bakend-v2.1.0
 
           - name: orbit-frontend
             context: ./orbit-chat/apps/
-            file: ../orbit-chat/apps/web/Dockerfile
+            file: ./orbit-chat/apps/web/Dockerfile
             tag: frontend-v2.1.0
     steps:
       - name: checkout code 
@@ -68,11 +68,11 @@ jobs:
           username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN  }}
 
-      - name:  Login to GHCR 
-        uses: docker/login-action@v3
-        with:
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+      # - name:  Login to GHCR 
+      #   uses: docker/login-action@v3
+      #   with:
+      #     username: ${{ github.actor }}
+      #     password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: build && push to Both Registry ${{ matrix.service.name }}
         uses: docker/build-push-action@v7
@@ -80,10 +80,10 @@ jobs:
           context: ${{ matrix.service.context }}
           file: ${{ matrix.service.file }}
           
-     # push to the registry
+    # push to the registry
           tags: |
-                     ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.service.tag }}:latest
-                     ghcr.io/${{ github.repository }}/${{ matrix.service.tag  }}:latest
+                    ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.service.tag }}:latest
+              #     ghcr.io/${{ github.repository }}/${{ matrix.service.tag  }}:latest
 
           push: true
 

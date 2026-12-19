@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Inbox, LogOut, MessageCircle, MessageSquarePlus, Plus, Search, Settings2, Sparkles, Users, X } from 'lucide-react';
+import { Inbox, LogOut, MessageCircle, MessageSquarePlus, Search, Settings2, Sparkles, Users, X } from 'lucide-react';
 import { Avatar, Logo } from './Shared';
 import { chatColor, chatName, conversationTime, partner } from '../lib/format';
 

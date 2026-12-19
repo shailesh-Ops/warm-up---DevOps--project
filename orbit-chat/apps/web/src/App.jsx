@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
-import { ArrowRight, BellOff, MessageCircleHeart, MessageSquareText, Plus, Search, Sparkles, WifiOff, X } from 'lucide-react';
+import { ArrowRight, MessageCircleHeart, Search, Sparkles, WifiOff, X } from 'lucide-react';
 import { API_URL, api } from './lib/api';
 import AuthScreen from './components/AuthScreen';
 import Sidebar from './components/Sidebar';
-import { Avatar, Loading, Logo } from './components/Shared';
+import { Loading } from './components/Shared';
 import { ChatHeader, ChatTimeline, Composer, ConversationInfo } from './components/ChatPanel';
 import { ConfirmLeaveDialog, NewChatDialog, ProfileDialog } from './components/Dialogs';
 import { chatName } from './lib/format';
@@ -39,6 +39,18 @@ function ChatWorkspace({ user, setUser }) {
   const typingTimers = useRef(new Map());
   const selected = conversations.find(c => c.id === selectedId);
 
+  const selectConversation = useCallback(id => {
+    activeRef.current = id;
+    setSelectedId(id);
+    setTyping({});
+    setMessages([]);
+    setHasMore(false);
+    setDetailsOpen(false);
+    setSearchOpen(false);
+    setMessageSearch('');
+    setLoadingMessages(Boolean(id));
+  }, []);
+
   const refreshConversations = useCallback(async () => {
     try { const { conversations: items } = await api('/conversations'); setConversations(items); }
     catch (e) { if (e.status === 401) setUser(null); else setError(e.message); }
@@ -52,7 +64,7 @@ function ChatWorkspace({ user, setUser }) {
     setMessages(prev => prev.some(m => m.id === message.id) ? prev.map(m => m.id === message.id ? message : m) : [...prev, message]);
   }, []);
   useEffect(() => {
-    refreshConversations();
+    const timers = typingTimers.current;
     const socket = io(API_URL, { withCredentials:true, transports:['websocket', 'polling'], reconnection:true });
     socketRef.current = socket;
     socket.on('connect', async () => {
@@ -74,7 +86,7 @@ function ChatWorkspace({ user, setUser }) {
     socket.on('profile:updated', updated => setUser(updated));
     socket.on('conversation:updated', () => refreshConversations());
     socket.on('conversation:removed', ({ conversationId }) => {
-      if (activeRef.current === conversationId) { activeRef.current = null; setSelectedId(null); setDetailsOpen(false); }
+      if (activeRef.current === conversationId) selectConversation(null);
       refreshConversations();
     });
     socket.on('message:new', message => {
@@ -96,12 +108,10 @@ function ChatWorkspace({ user, setUser }) {
     socket.on('presence:changed', ({ userId, online, lastSeenAt }) => {
       setConversations(prev => prev.map(c => ({ ...c, members:c.members.map(m => m.id === userId ? { ...m, online, lastSeenAt:lastSeenAt || m.lastSeenAt } : m) })));
     });
-    return () => { socket.disconnect(); socketRef.current = null; for (const t of typingTimers.current.values()) clearTimeout(t); typingTimers.current.clear(); };
-  }, [refreshConversations, readConversation, upsertMessage, user.id]);
+    return () => { socket.disconnect(); socketRef.current = null; for (const t of timers.values()) clearTimeout(t); timers.clear(); };
+  }, [refreshConversations, readConversation, selectConversation, setUser, upsertMessage, user.id]);
 
   useEffect(() => {
-    activeRef.current = selectedId;
-    setTyping({}); setMessages([]); setHasMore(false); setDetailsOpen(false); setSearchOpen(false); setMessageSearch('');
     if (!selectedId) return;
     let cancelled = false;
     async function init() {
@@ -137,7 +147,7 @@ function ChatWorkspace({ user, setUser }) {
   }
   async function createConversation(conversationId) {
     await refreshConversations();
-    setCreateOpen(false); activeRef.current = conversationId; setSelectedId(conversationId);
+    setCreateOpen(false); selectConversation(conversationId);
     socketRef.current?.emit('conversation:join', conversationId);
   }
   async function signOut() {
@@ -147,19 +157,19 @@ function ChatWorkspace({ user, setUser }) {
   async function leaveGroup() {
     if (!selectedId) return;
     setLeaveBusy(true);
-    try { await api(`/conversations/${selectedId}/members/me`, { method:'DELETE' }); activeRef.current = null; setSelectedId(null); setLeaveOpen(false); setDetailsOpen(false); await refreshConversations(); }
+    try { await api(`/conversations/${selectedId}/members/me`, { method:'DELETE' }); selectConversation(null); setLeaveOpen(false); await refreshConversations(); }
     catch (e) { setError(e.message); }
     finally { setLeaveBusy(false); }
   }
   return <main className="flex h-[100dvh] min-h-[480px] overflow-hidden bg-white font-body text-slate-800">
-    <Sidebar user={user} conversations={conversations} selectedId={selectedId} onSelect={setSelectedId} onNewChat={() => setCreateOpen(true)} onProfile={() => setProfileOpen(true)} onLogout={signOut} mobileHidden={!!selectedId}/>
+    <Sidebar user={user} conversations={conversations} selectedId={selectedId} onSelect={selectConversation} onNewChat={() => setCreateOpen(true)} onProfile={() => setProfileOpen(true)} onLogout={signOut} mobileHidden={!!selectedId}/>
     <section className={`relative min-w-0 flex-1 ${selectedId ? 'flex' : 'hidden lg:flex'}`}>
       {selected ? <>
         <div className="flex h-full min-w-0 flex-1 flex-col bg-[#f9faff]">
-          <ChatHeader conversation={selected} userId={user.id} onBack={() => { activeRef.current = null; setSelectedId(null); }} onToggleInfo={() => setDetailsOpen(v => !v)} showInfo={detailsOpen} onSearch={() => setSearchOpen(v => !v)} showSearch={searchOpen}/>
+          <ChatHeader conversation={selected} userId={user.id} onBack={() => selectConversation(null)} onToggleInfo={() => setDetailsOpen(v => !v)} showInfo={detailsOpen} onSearch={() => setSearchOpen(v => !v)} showSearch={searchOpen}/>
           {searchOpen && <div className="flex shrink-0 items-center gap-2 border-b border-slate-100 bg-white px-5 py-3"><Search size={18} className="text-slate-400"/><input autoFocus className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400" placeholder="Search loaded messages..." value={messageSearch} onChange={e => setMessageSearch(e.target.value)}/><button className="text-slate-400" onClick={() => { setSearchOpen(false); setMessageSearch(''); }} aria-label="Close search"><X size={17}/></button></div>}
           <ChatTimeline key={selectedId} messages={messages} loading={loadingMessages} hasMore={hasMore} loadMore={loadMore} userId={user.id} members={selected.members} onMessageUpdate={upsertMessage} onError={setError} typingNames={Object.entries(typing).filter(([,value]) => value).map(([id]) => selected.members.find(m => m.id === id)?.name || 'Someone')} searchTerm={messageSearch}/>
-          <Composer conversationId={selectedId} onSend={send} onError={setError} onTyping={value => socketRef.current?.emit('typing:set', { conversationId:selectedId, typing:value })}/>
+          <Composer key={selectedId} onSend={send} onError={setError} onTyping={value => socketRef.current?.emit('typing:set', { conversationId:selectedId, typing:value })}/>
         </div>
         {detailsOpen && <ConversationInfo conversation={selected} userId={user.id} onClose={() => setDetailsOpen(false)} onLeave={() => setLeaveOpen(true)}/>}
       </> : <EmptyWorkspace name={user.name} onNewChat={() => setCreateOpen(true)}/>}
@@ -179,14 +189,14 @@ export default function App() {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
-    setChecking(true); setServerNotice('');
     api('/me')
       .then(r => { if (alive) setUser(r.user); })
       .catch(e => { if (alive && e.network) setServerNotice(e.message); })   // 401 just means "not signed in yet"
       .finally(() => { if (alive) setChecking(false); });
     return () => { alive = false; };
   }, [attempt]);
+  const retryAuthentication = () => { setChecking(true); setServerNotice(''); setAttempt(n => n + 1); };
   if (checking) return <Loading full/>;
-  if (!user) return <AuthScreen onAuthenticated={setUser} serverNotice={serverNotice} onRetry={() => setAttempt(n => n + 1)}/>;
+  if (!user) return <AuthScreen onAuthenticated={setUser} serverNotice={serverNotice} onRetry={retryAuthentication}/>;
   return <ChatWorkspace user={user} setUser={setUser}/>;
 }

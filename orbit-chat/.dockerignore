@@ -1,4 +1,13 @@
-.env
-*.pyc
-__pycache__
-redis-data
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.gitignore
+certs
+ca-private
+pgadmin-data
+logs
+coverage
+.vite

@@ -11,6 +11,11 @@
 # The CA private key goes to a separate folder so it is never mounted into a container.
 set -euo pipefail
 
+if ! command -v openssl >/dev/null 2>&1; then
+  echo 'OpenSSL is required to generate local TLS certificates.' >&2
+  exit 1
+fi
+
 OUT_DIR="${OUT_DIR:-./certs}"
 CA_KEY_DIR="${CA_KEY_DIR:-./ca-private}"
 mkdir -p "$OUT_DIR" "$CA_KEY_DIR"

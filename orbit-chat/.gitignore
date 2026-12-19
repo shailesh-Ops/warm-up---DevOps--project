@@ -1,8 +1,8 @@
 node_modules/
 dist/
 .env
-.env.local
-.env.example
+.env.*
+!.env.example
 *.log
 .DS_Store
 coverage/
@@ -10,3 +10,5 @@ coverage/
 secrets/
 certs/
 ca-private/
+pgadmin-data/
+logs/

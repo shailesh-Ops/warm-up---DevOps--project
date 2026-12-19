@@ -93,7 +93,8 @@ app.get('/api/health', async (_req, res) => {
 app.use(sessionMiddleware);
 app.use('/api', routes);
 app.use((_req, res) => res.status(404).json({ error: 'Route not found.' }));
-app.use((err, _req, res, _next) => {
+app.use((err, _req, res, next) => {
+  if (res.headersSent) return next(err);
   if (err?.type === 'entity.too.large') return res.status(413).json({ error: 'Request is too large.' });
   if (err?.type === 'entity.parse.failed') return res.status(400).json({ error: 'Request body must be valid JSON.' });
   console.error('API error:', err);
@@ -114,7 +115,7 @@ async function withRetry(label, task, attempts = 15, delayMs = 2000) {
   for (let attempt = 1; ; attempt++) {
     try { return await task(); }
     catch (err) {
-      if (attempt >= attempts) throw new Error(`${label} unreachable: ${err.code || err.message || 'unknown error'}`);
+      if (attempt >= attempts) throw new Error(`${label} unreachable: ${err.code || err.message || 'unknown error'}`, { cause: err });
       console.warn(`${label} not ready (${err.code || err.message}); retrying ${attempt}/${attempts - 1}…`);
       await sleep(delayMs);
     }
