@@ -58,13 +58,14 @@ jobs:
     steps:
       - name: checkout code 
         uses: actions/checkout@v4
+        
       - name: Setup Buildx
         uses: docker/setup-buildx-action@v4
 
       - name: Login to Registry docker-hub
         uses: dokcer/login-action@v3
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          username: ${{ vars.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN  }}
 
       - name:  Login to GHCR 
@@ -81,7 +82,7 @@ jobs:
           
      # push to the registry
           tags: |
-                     ${{ secrets.DOCKERHUB-USERNAME }}/${{ matrix.service.tag }}:latest
+                     ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.service.tag }}:latest
                      ghcr.io/${{ github.repository }}/${{ matrix.service.tag  }}:latest
 
           push: true
