@@ -53,12 +53,12 @@ jobs:
         service:
           - name: orbit-backend
             context: ./orbit-chat/apps/api/Dockerfile
-            file:  ./api/Dockerfile
+            file:  ./orbit-chat/apps/api/Dockerfile
             tag: bakend-v2.1.0
 
           - name: orbit-frontend
             context: ./orbit-chat/apps/web/Dockerfile
-            file: ./web/Dockerfile
+            file: ./orbit-chat/web/api/Dockerfile
             tag: frontend-v2.1.0
     steps:
       - name: checkout code 
