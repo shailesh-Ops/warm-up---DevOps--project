@@ -52,13 +52,13 @@ jobs:
       matrix: 
         service:
           - name: orbit-backend
-            context: ./orbit-chat/apps/
-            file: ./orbit-chat/apps/api/Dockerfile
+            context: ./orbit-chat/apps/api/Dockerfile
+            file:  Dockerfile
             tag: bakend-v2.1.0
 
           - name: orbit-frontend
-            context: ./orbit-chat/apps/
-            file: ./orbit-chat/apps/web/Dockerfile
+            context: ./orbit-chat/apps/web/Dockerfile
+            file: ./web/Dockerfile
             tag: frontend-v2.1.0
     steps:
       - name: checkout code 
@@ -87,7 +87,8 @@ jobs:
           
     # push to the registry
           tags: |
-                    ${{ vars.DOCKERHUB_USERNAME }}/${{ matrix.service.tag }}:latest
+                  ${{ vars.DOCKERHUB_USERNAME }}/${{ matrix.service.name}}:${{ matrix.service.tag }}
+                  ${{ vars.DOCKERHUB_USERNAME }}/${{ matrix.service.name }}:latest
 
           push: true
 
