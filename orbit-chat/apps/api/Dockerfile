@@ -3,9 +3,9 @@ FROM node:22-alpine AS runtime
 WORKDIR /workspace
 
 # Install only the API workspace's production dependencies from the monorepo lockfile.
-COPY package.json package-lock.json ./
-COPY package.json apps/api/package.json
-COPY package.json apps/web/package.json
+COPY *.json ./
+COPY ./apps/api/package.json apps/api/package.json
+COPY ./apps/web/package.json apps/web/package.json
 RUN npm ci --omit=dev 
 
 COPY . ./apps/api
