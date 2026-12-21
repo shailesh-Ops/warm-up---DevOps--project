@@ -10,6 +10,8 @@ on:
   workflow_dispatch: 
 
 permissions:
+  contents: read
+  packages: read
   actions: read
   artifact-metadata: read
   attestations: write
@@ -58,13 +60,13 @@ jobs:
       matrix: 
         service:
           - name: orbit-backend
-            context: .
-            file:  ./apps/api/Dockerfile
+            context: ./orbit-chat/apps/api
+            file:  ./orbit-chat/apps/api/Dockerfile
             tag: bakend-v2.1.0
 
           - name: orbit-frontend
-            context: .
-            file: ./apps/web/Dockerfile
+            context: ./orbit-chat/apps/web
+            file: ./orbit-chat/apps/web/Dockerfile
             tag: frontend-v2.1.0
     steps:
       - name: checkout code 
