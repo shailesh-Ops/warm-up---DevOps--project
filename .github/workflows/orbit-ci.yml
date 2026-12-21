@@ -45,7 +45,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:    
-        working-directory: ./orbit-chat/
+        working-directory: ./orbit-chat/apps/
     
     needs: build-test
     strategy:
