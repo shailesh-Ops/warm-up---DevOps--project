@@ -83,7 +83,6 @@ jobs:
     # push to the registry
           tags: |
                     ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.service.tag }}:latest
-              #     ghcr.io/${{ github.repository }}/${{ matrix.service.tag  }}:latest
 
           push: true
 
