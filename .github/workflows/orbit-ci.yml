@@ -82,7 +82,7 @@ jobs:
           
     # push to the registry
           tags: |
-                    ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.service.tag }}:latest
+                    ${{ vars.DOCKERHUB_USERNAME }}/${{ matrix.service.tag }}:latest
 
           push: true
 
