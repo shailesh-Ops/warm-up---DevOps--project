@@ -1,9 +1,4 @@
-name: ORBIT CI PART IS BING... BUILD, TEST , SCAN THEN PUSH TO REGISTY 
-
-# stages:
-#   - build
-#   - test
-#   - docker
+name: ORBIT CI 
 
 on:
   push:
@@ -19,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./orbit-chat/apps/web
+        working-directory: ./orbit-chat
         
 
     steps:
@@ -48,12 +43,12 @@ jobs:
       matrix: 
         service:
           - name: orbit-backend
-            context: ./orbit-chat/apps/api/Dockerfile
+            context: ./orbit-chat/apps/api
             file:  ./orbit-chat/apps/api/Dockerfile
             tag: bakend-v2.1.0
 
           - name: orbit-frontend
-            context: ./orbit-chat/apps/web/Dockerfile
+            context: ./orbit-chat/apps/web
             file: ./orbit-chat/web/api/Dockerfile
             tag: frontend-v2.1.0
     steps:
