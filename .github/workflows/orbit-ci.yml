@@ -53,7 +53,7 @@ jobs:
         service:
           - name: orbit-backend
             context: ./orbit-chat/apps/api/Dockerfile
-            file:  Dockerfile
+            file:  ./api/Dockerfile
             tag: bakend-v2.1.0
 
           - name: orbit-frontend
