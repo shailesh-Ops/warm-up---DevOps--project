@@ -39,9 +39,14 @@ jobs:
   push:
     runs-on: ubuntu-latest    
     needs: build-test
-    
+
+    defaults:
+      run:
+        working-directory: ./orbit-chat/
+        
     strategy:
       fail-fast: false
+      
       matrix: 
         service:
           - name: orbit-backend
