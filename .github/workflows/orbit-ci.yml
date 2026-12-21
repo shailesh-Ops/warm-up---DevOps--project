@@ -20,6 +20,7 @@ jobs:
     defaults:
       run:
         working-directory: ./orbit-chat/apps/web
+        
 
     steps:
       - name: code check
@@ -42,6 +43,10 @@ jobs:
         run: npm run build 
   push:
     runs-on: ubuntu-latest
+    defaults:
+      run:    
+        working-directory: ./orbit-chat/apps/
+    
     needs: build-test
     strategy:
       matrix: 
