@@ -9,6 +9,14 @@ on:
       - main
   workflow_dispatch: 
 
+permissions:
+  actions: read
+  artifact-metadata: read
+  attestations: write
+  repository-projects: read
+  security-events: write
+  statuses: read
+  
 jobs:        
   build-test:
     runs-on: ubuntu-latest
@@ -50,13 +58,13 @@ jobs:
       matrix: 
         service:
           - name: orbit-backend
-            context: ./orbit-chat/apps/api/
-            file:  Dockerfile
+            context: ./orbit-chat/apps
+            file:  ./api/Dockerfile
             tag: bakend-v2.1.0
 
           - name: orbit-frontend
-            context: ./orbit-chat/apps/web/
-            file: Dockerfile
+            context: ./orbit-chat/apps
+            file: ./web/Dockerfile
             tag: frontend-v2.1.0
     steps:
       - name: checkout code 
