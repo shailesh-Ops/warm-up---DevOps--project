@@ -1,41 +1,32 @@
-        # Development stage use npm install entire dependencies and compile TypeScript
+FROM node:22-alpine AS builder
+WORKDIR /workspace
 
-FROM  node:22.23-alpine3.24  AS builder    
-        # image pull from DockerHub.io
+# 1. Copy root lockfiles
+COPY *.json ./
 
-WORKDIR /app
-        # notify correct path 
-RUN pwd
+# 2. Match your actual 'apps/' directory structure
+COPY ./apps/web/package.json ./apps/web/package.json
+COPY ./apps/api/package.json ./apps/api/package.json
 
-COPY package.*json  ./
-RUN --mount=type=cache,target=/root/.npm \
-        npm i
-        # copy souce of app that need for build  onside container  . first is local  . second is container inside copy
+# 3. Install dependencies cleanly
+RUN npm ci
+
+# 4. Copy all project files
 COPY . .
 
-        # production grade build frontend 
-RUN npm run build
-RUN rm -rf /var/lib/apt/list/*
+# 5. Build specifically the web workspace
+ARG VITE_API_URL=http://localhost:4000
+ENV VITE_API_URL=${VITE_API_URL}
+RUN npm run build --workspace=@orbit/web
 
-# port expose on container side 
-EXPOSE 4000
+# --- Production Stage ---
+FROM nginx:1.28-alpine AS runner
 
+# 6. Copy from /workspace/apps/web/dist/
+COPY --from=builder /workspace/apps/web/dist/ /usr/share/nginx/html/
 
-
-FROM nginx:1.31.8-alpine3.24-slim AS runner
-
-COPY --from=builder  /app/dist/ /usr/share/nginx/html/
-
-RUN rm /etc/nginx/conf.d/default.conf
-
-COPY ./nginx.conf /etc/nginx/conf.d/default.conf:ro
-
-
-VOLUME [ "/etc/nginx" ]
+# 7. Copy nginx.conf from apps/web/
+COPY ./apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
-
-
-CMD [ "nginx", "-g" , "daemon off;" ]
-
-# , mainline-alpine3.24-slim, 1-alpine3.24-slim, 1.31-alpine3.24-slim, 
+CMD ["nginx", "-g", "daemon off;"]

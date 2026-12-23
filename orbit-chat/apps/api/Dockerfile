@@ -1,38 +1,23 @@
+FROM node:22-alpine AS runtime
 
-        # base common stage 
-FROM node:22-alpine3.18 AS base 
+WORKDIR /workspace
 
-WORKDIR /app
+# Install only the API workspace's production dependencies from the monorepo lockfile.
+COPY *.json ./
+COPY ./apps/api/package.json apps/api/package.json
+COPY ./apps/web/package.json apps/web/package.json
+RUN npm ci --omit=dev 
 
-
-COPY package.*json  ./
-
-        # development stage 
-        
-RUN npm i --omit=base  && mkdir -p  node_modules
-RUN rm -rf /var/lib/apt/list/*
-
-COPY .  .
-
-ENV NODE_ENV=developemt
-
-        # production stage 
-
-FROM node:26-slim AS prod 
-
-WORKDIR /app
-
-USER node
-
-COPY . .
-
-        # build package's 
-COPY package.*json  ./
-COPY --from=base --chown=node:node  ./app/node_modules  ./node_modules 
-
+COPY . ./apps/api
+WORKDIR /workspace/apps/api
 
 ENV NODE_ENV=production
+ENV PORT=4000
 
+USER node
 EXPOSE 4000
 
-CMD [ "npm", "run", "dev"  ]
+HEALTHCHECK --interval=10s --timeout=4s --start-period=20s --retries=5 \
+  CMD node scripts/healthcheck.js
+
+CMD ["node", "src/server.js"]

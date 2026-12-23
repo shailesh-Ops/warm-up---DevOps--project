@@ -2,14 +2,28 @@
   "name": "orbit-chat-monorepo",
   "private": true,
   "version": "1.0.0",
-  "workspaces": ["apps/api", "apps/web"],
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
   "scripts": {
-    "dev": "concurrently -n API,WEB -c blue,magenta \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
-    "build": "npm run build -w apps/web",
-    "start:api": "npm run start -w apps/api",
-    "db:migrate": "npm run db:migrate -w apps/api",
-    "check": "npm run test -w apps/api && npm run build -w apps/web"
+    "dev": "concurrently -n API,WEB -c blue,magenta \"npm run dev --workspace=@orbit/api\" \"npm run dev --workspace=@orbit/web\"",
+    "build": "npm run build --workspace=@orbit/web",
+    "test": "npm test --workspace=@orbit/api",
+    "test:integration": "npm run test:integration --workspace=@orbit/api",
+    "check": "npm run lint && npm test && npm run build",
+    "start:api": "npm run start --workspace=@orbit/api",
+    "db:migrate": "npm run db:migrate --workspace=@orbit/api",
+    "lint": "node scripts/lint.js",
+    "test:unit": "npm test --workspace=@orbit/api",
+    "test:all": "npm run lint && npm run test:unit && npm run build",
+    "audit": "npm audit --audit-level=high"
   },
-  "devDependencies": {"concurrently": "^9.2.0"},
-  "engines": {"node": ">=20.19.0"}
+  "devDependencies": {
+    "concurrently": "^9.2.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "type": "module"
 }

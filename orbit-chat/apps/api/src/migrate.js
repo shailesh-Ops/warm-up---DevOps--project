@@ -30,7 +30,7 @@ export async function runMigrations(pool) {
         await client.query('COMMIT');
       } catch (err) {
         await client.query('ROLLBACK').catch(() => {});
-        throw new Error(`${file}: ${err.message}`);
+        throw new Error(`${file}: ${err.message}`, { cause: err });
       }
       applied.push(file);
     }

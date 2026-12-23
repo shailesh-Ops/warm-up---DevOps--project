@@ -25,7 +25,7 @@ function readPem(env, names) {
     try {
       return readFileSync(filePath);
     } catch (err) {
-      throw new Error(`${name} points to a file that cannot be read (${filePath}): ${err.code || err.message}`);
+      throw new Error(`${name} points to a file that cannot be read (${filePath}): ${err.code || err.message}`, { cause: err });
     }
   }
   return undefined;

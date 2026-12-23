@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, MessageCircle, ShieldCheck, Sparkles, Users, Zap } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, MessageCircle, Sparkles, Zap } from 'lucide-react';
 import { api } from '../lib/api';
 import { Avatar, Logo } from './Shared';
 
