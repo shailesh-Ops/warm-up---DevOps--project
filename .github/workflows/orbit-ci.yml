@@ -60,13 +60,13 @@ jobs:
       matrix: 
         service:
           - name: orbit-backend
-            context: ./orbit-chat/apps/api
-            file:  ./orbit-chat/apps/api/Dockerfile
-            tag: bakend-v2.1.0
+            context: ./orbit-chat
+            file:  ./apps/api/Dockerfile
+            tag: backend-v2.1.0
 
           - name: orbit-frontend
-            context: ./orbit-chat/apps/web
-            file: ./orbit-chat/apps/web/Dockerfile
+            context: ./orbit-chat
+            file: ./apps/web/Dockerfile
             tag: frontend-v2.1.0
     steps:
       - name: checkout code 
